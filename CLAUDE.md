@@ -6,7 +6,7 @@ Rules for Claude Code in this project. Follow them in every session.
 
 **AI-Powered Network Routing and Failure Recovery Simulator**, an Artificial Intelligence final project.
 
-- GitHub repo: https://github.com/kimasetm/Network-Routing-and-Failure-Recovery (private, owned by the user's personal account `kimasetm`)
+- GitHub repo: https://github.com/kimasetm/Network-Routing-and-Failure-Recovery (public, owned by the user's personal account `kimasetm`)
 - Professor `dgriff24` must have collaborator access.
 - Platform: Windows. Claude Code runs all Git operations; the user does not type Git commands.
 
