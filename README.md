@@ -40,11 +40,41 @@ pip install -r requirements.txt
 ## Usage
 
 ```powershell
-python scripts/demo_topology.py   # print a summary of the 10,000-node network
-python -m pytest                  # run the test suite
+python scripts/demo_topology.py            # print a summary of the 10,000-node network
+python scripts/demo_astar.py               # A* route from (0, 0) to (99, 99)
+python scripts/demo_astar.py 10 5 80 90    # A* route from (10, 5) to (80, 90)
+python -m pytest                           # run the test suite
 ```
 
 The network is generated programmatically from a fixed seed (`42`), so no large dataset is stored in the repository.
+
+From Python:
+
+```python
+from routing_sim.topology import generate_network
+from routing_sim.astar import astar_search
+
+graph = generate_network()
+result = astar_search(graph, (0, 0), (99, 99))
+print(result.path, result.cost, result.nodes_explored, result.execution_time_ms)
+```
+
+## A\* Search
+
+A\* (`src/routing_sim/astar.py`) always expands the frontier node with the smallest
+
+```
+f(n) = g(n) + h(n)
+```
+
+- `g(n)`: cost of the cheapest path found so far from the start to `n`.
+- `h(n)`: estimated remaining cost from `n` to the destination.
+
+**Heuristic.** Routers sit on a grid, so `h(n)` is the Manhattan distance to the destination multiplied by a scale factor. The scale is computed from the graph itself as the smallest edge cost per unit of grid distance (`min weight / manhattan length` over all links). On the default grid every link joins neighbours one step apart and weights are 1-5, so the scale is **1**.
+
+**Why it is admissible.** Every link costs at least `scale x` its Manhattan length, so any route from `n` to the destination costs at least `scale x manhattan(n, destination) = h(n)`. The heuristic never overestimates, so A\* returns the minimum-cost path. The same argument shows it is consistent, so each router is expanded at most once. Failed routers or links only make routes longer, so the guarantee still holds after failures. The tests check this against exact shortest-path distances on the full network.
+
+`astar_search` returns a `RouteResult` with the start, destination, path, total cost, number of nodes explored, and execution time in milliseconds. Invalid nodes and unreachable destinations return `found=False` with a message instead of raising an error.
 
 ## Branching model
 
@@ -53,5 +83,7 @@ The network is generated programmatically from a fixed seed (`42`), so no large 
 | `main` | Stable, final project only |
 | `dev` | Main development and integration branch |
 | `feature/*` | One branch per feature, created from the latest `dev` |
+
+All changes reach `dev` through Pull Requests that are reviewed before merging. Nobody pushes directly to `dev` or `main`.
 
 Feature branches: `feature/network-topology`, `feature/astar-routing`, `feature/dijkstra-comparison`, `feature/failure-recovery`, `feature/network-visualization`, `feature/testing-docs`.
