@@ -54,4 +54,6 @@ The network is generated programmatically from a fixed seed (`42`), so no large 
 | `dev` | Main development and integration branch |
 | `feature/*` | One branch per feature, created from the latest `dev` |
 
+All changes reach `dev` through Pull Requests that are reviewed before merging. Nobody pushes directly to `dev` or `main`.
+
 Feature branches: `feature/network-topology`, `feature/astar-routing`, `feature/dijkstra-comparison`, `feature/failure-recovery`, `feature/network-visualization`, `feature/testing-docs`.
