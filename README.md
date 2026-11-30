@@ -21,6 +21,7 @@ Python · NetworkX · Streamlit · Plotly · Pytest · GitHub
 .
 ├── app/               # Streamlit dashboard
 ├── docs/              # Project documentation
+├── scripts/           # Command-line demos
 ├── src/routing_sim/   # Core simulator package (topology, routing, recovery)
 ├── tests/             # Pytest test suite
 ├── CLAUDE.md          # Project rules for Claude Code
@@ -35,6 +36,15 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+## Usage
+
+```powershell
+python scripts/demo_topology.py   # print a summary of the 10,000-node network
+python -m pytest                  # run the test suite
+```
+
+The network is generated programmatically from a fixed seed (`42`), so no large dataset is stored in the repository.
 
 ## Branching model
 
