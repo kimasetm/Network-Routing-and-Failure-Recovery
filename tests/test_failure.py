@@ -397,6 +397,33 @@ def test_duplicate_failures_counted_once(sim):
     assert sim.failed_routers == [(7, 7)]
 
 
+def test_rerouted_segment_on_small_graph(small):
+    sim = FailureSimulator(small)
+    rec = sim.simulate_failure((1, 0), (1, 2), routers=[(1, 1)])
+    old_seg, new_seg = rec.rerouted_segment()
+    assert old_seg == [(1, 0), (1, 1), (1, 2)]
+    assert new_seg[0] == (1, 0) and new_seg[-1] == (1, 2)
+    assert (1, 1) not in new_seg
+
+
+def test_rerouted_segment_on_full_network(sim):
+    original = sim.find_route(START, GOAL)
+    failed = original.path[100]
+    rec = sim.simulate_failure(START, GOAL, routers=[failed])
+    old_seg, new_seg = rec.rerouted_segment()
+    assert failed in old_seg and failed not in new_seg
+    assert old_seg[0] == new_seg[0] and old_seg[-1] == new_seg[-1]
+    # Splicing the new segment into the original path reproduces the recovered path.
+    i = original.path.index(old_seg[0])
+    j = len(original.path) - original.path[::-1].index(old_seg[-1])
+    assert original.path[:i] + new_seg + original.path[j:] == rec.recovered.path
+
+
+def test_rerouted_segment_empty_when_unchanged(sim):
+    rec = sim.simulate_failure((0, 0), (0, 10), routers=[(90, 90)])
+    assert rec.rerouted_segment() == ([], [])
+
+
 def test_summary_fields(sim):
     original = sim.find_route(START, GOAL)
     rec = sim.simulate_failure(START, GOAL, routers=[original.path[50]])

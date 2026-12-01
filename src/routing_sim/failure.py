@@ -80,6 +80,25 @@ class RecoveryResult:
             return math.nan
         return 100 * self.cost_change / self.original.cost
 
+    def rerouted_segment(self) -> tuple[list, list]:
+        """Return the part of the original and recovered paths that differs.
+
+        Both segments start at the last router the paths share before they
+        diverge and end at the first router where they rejoin. Returns two
+        empty lists if the route did not change or no route was recovered.
+        """
+        old, new = self.original.path, self.recovered.path
+        if not (old and new) or old == new:
+            return [], []
+        i = 0  # length of the common prefix
+        while i < min(len(old), len(new)) and old[i] == new[i]:
+            i += 1
+        j = 0  # length of the common suffix (not overlapping the prefix)
+        while (j < min(len(old), len(new)) - i and old[-1 - j] == new[-1 - j]):
+            j += 1
+        lo = max(i - 1, 0)
+        return old[lo:len(old) - j + 1], new[lo:len(new) - j + 1]
+
     def summary(self) -> dict:
         """Flat dict of the key numbers, e.g. for a dashboard table."""
         return {
