@@ -16,13 +16,89 @@ This module has no user-interface dependencies.
 
 from __future__ import annotations
 
+import math
+from dataclasses import dataclass, field
 from typing import Hashable
 
 import networkx as nx
 
-from routing_sim.astar import prepare_endpoints
+from routing_sim.astar import (
+    RouteResult,
+    astar_search,
+    heuristic_scale,
+    make_heuristic,
+    prepare_endpoints,
+)
+from routing_sim.dijkstra import dijkstra_search
 
 Connection = tuple[Hashable, Hashable]
+ALGORITHMS = ("A*", "Dijkstra")
+NO_ROUTE = "No available route"
+
+
+@dataclass
+class RecoveryResult:
+    """Outcome of a failure followed by automatic route recovery.
+
+    Attributes:
+        original: Best route before the new failures were applied.
+        recovered: Best route after the failures (the original route again if
+            the failures did not touch it).
+        failed_routers: Routers disabled by this simulation step.
+        failed_connections: Connections disabled by this simulation step.
+        route_affected: True if a newly failed component was on the original route.
+        recalculated: True if a new search was run after the failures.
+        recalculation_time_ms: Search time of the recalculation (0 if none was needed).
+        message: Human-readable summary.
+    """
+
+    original: RouteResult
+    recovered: RouteResult
+    failed_routers: list = field(default_factory=list)
+    failed_connections: list = field(default_factory=list)
+    route_affected: bool = False
+    recalculated: bool = False
+    recalculation_time_ms: float = 0.0
+    message: str = ""
+
+    @property
+    def recovered_successfully(self) -> bool:
+        return self.recovered.found
+
+    @property
+    def cost_change(self) -> float:
+        """Recovered cost minus original cost (``inf`` if no route remains)."""
+        if not self.original.found:
+            return math.nan
+        if not self.recovered.found:
+            return math.inf
+        return self.recovered.cost - self.original.cost
+
+    @property
+    def cost_change_percent(self) -> float:
+        if not (self.original.found and self.recovered.found) or self.original.cost == 0:
+            return math.nan
+        return 100 * self.cost_change / self.original.cost
+
+    def summary(self) -> dict:
+        """Flat dict of the key numbers, e.g. for a dashboard table."""
+        return {
+            "Algorithm": self.recovered.algorithm,
+            "Start": str(self.original.start),
+            "Destination": str(self.original.destination),
+            "Failed routers": ", ".join(map(str, self.failed_routers)) or "-",
+            "Failed connections": ", ".join(f"{u}-{v}" for u, v in self.failed_connections) or "-",
+            "Route affected": self.route_affected,
+            "Original cost": self.original.cost if self.original.found else None,
+            "Original hops": len(self.original.path) - 1 if self.original.found else None,
+            "Recovered": self.recovered.found,
+            "Alternative cost": self.recovered.cost if self.recovered.found else None,
+            "Alternative hops": len(self.recovered.path) - 1 if self.recovered.found else None,
+            "Cost change": None if math.isnan(self.cost_change) or math.isinf(self.cost_change)
+            else self.cost_change,
+            "Recalculation ms": round(self.recalculation_time_ms, 3),
+            "Message": self.message,
+        }
 
 
 def connection_key(u, v) -> Connection:
@@ -49,6 +125,125 @@ class FailureSimulator:
         self.network = graph.copy()
         self._failed_routers: set = set()
         self._failed_connections: set[Connection] = set()
+        # Computed once on the healthy network. Failures only remove links, which
+        # can never lower the minimum cost per unit distance, so this scale keeps
+        # the A* heuristic admissible on any damaged version of the network.
+        self._heuristic_scale = heuristic_scale(graph)
+
+    # --- routing ---------------------------------------------------------------
+
+    def find_route(self, start, destination, algorithm: str = "A*") -> RouteResult:
+        """Find the best route on the network as it is now (failures excluded).
+
+        Args:
+            algorithm: ``"A*"`` or ``"Dijkstra"``.
+
+        Returns:
+            A :class:`RouteResult`. If the start or destination router has
+            failed, or the failures leave no path, ``found`` is False and the
+            message begins with "No available route".
+
+        Raises:
+            ValueError: If ``algorithm`` is not supported.
+        """
+        if algorithm not in ALGORITHMS:
+            raise ValueError(f"Unknown algorithm {algorithm!r}; choose from {ALGORITHMS}")
+        start, destination = _normalize(start), _normalize(destination)
+
+        # Distinguish "failed" from "does not exist" for start/destination.
+        try:
+            start, destination = prepare_endpoints(self.base, start, destination)
+        except ValueError as exc:
+            return RouteResult(start, destination, message=f"Invalid request: {exc}",
+                               algorithm=algorithm)
+        down = [f"{label} router {node} has failed"
+                for label, node in (("Start", start), ("Destination", destination))
+                if node in self._failed_routers]
+        if down:
+            return RouteResult(start, destination, algorithm=algorithm,
+                               message=f"{NO_ROUTE}: " + " and ".join(down))
+
+        if algorithm == "A*":
+            h = make_heuristic(self.network, destination, scale=self._heuristic_scale)
+            result = astar_search(self.network, start, destination, heuristic=h)
+        else:
+            result = dijkstra_search(self.network, start, destination)
+
+        if not result.found:
+            result.message = (f"{NO_ROUTE}: the failures have disconnected "
+                              f"{destination} from {start}")
+        elif not self.path_is_valid(result.path):  # defensive; should be impossible
+            raise RuntimeError("Routing returned a path through a failed component")
+        return result
+
+    def simulate_failure(
+        self,
+        start,
+        destination,
+        routers=(),
+        connections=(),
+        algorithm: str = "A*",
+    ) -> RecoveryResult:
+        """Fail components and automatically recover the route between two routers.
+
+        1. Compute the best route on the network as it is now.
+        2. Apply the new router and connection failures (they accumulate with
+           any earlier failures until restored).
+        3. If a failed component lies on that route, recalculate a new route that
+           avoids every failed component. Otherwise keep the original route.
+
+        Args:
+            start: Starting router.
+            destination: Destination router.
+            routers: Routers to fail, e.g. ``[(10, 12)]``.
+            connections: Connections to fail, e.g. ``[((5, 5), (5, 6))]``.
+            algorithm: ``"A*"`` or ``"Dijkstra"``.
+
+        Raises:
+            ValueError: If a router or connection to fail does not exist, or the
+                algorithm is unknown. No failures are applied in that case.
+        """
+        routers = [_normalize(r) for r in routers]
+        connections = [(_normalize(u), _normalize(v)) for u, v in connections]
+        for r in routers:  # validate everything before changing any state
+            self._check_router(r)
+        for u, v in connections:
+            self._check_connection(u, v)
+
+        original = self.find_route(start, destination, algorithm)
+
+        newly_failed_routers = [r for r in dict.fromkeys(routers) if self.fail_router(r)]
+        newly_failed_connections = [
+            connection_key(u, v) for u, v in dict.fromkeys(connections) if self.fail_connection(u, v)
+        ]
+
+        if not original.found:
+            recovered = self.find_route(start, destination, algorithm)
+            return RecoveryResult(
+                original, recovered, newly_failed_routers, newly_failed_connections,
+                recalculated=True, recalculation_time_ms=recovered.execution_time_ms,
+                message=f"No original route to recover. {original.message}",
+            )
+
+        affected = not self.path_is_valid(original.path)
+        if not affected:
+            return RecoveryResult(
+                original, original, newly_failed_routers, newly_failed_connections,
+                message="The failures do not affect the current route; no recalculation needed",
+            )
+
+        recovered = self.find_route(start, destination, algorithm)
+        if recovered.found:
+            change = recovered.cost - original.cost
+            message = (f"Route recovered: alternative path found "
+                       f"(cost {original.cost} -> {recovered.cost}, {change:+g})")
+        else:
+            message = recovered.message
+        return RecoveryResult(
+            original, recovered, newly_failed_routers, newly_failed_connections,
+            route_affected=True, recalculated=True,
+            recalculation_time_ms=recovered.execution_time_ms, message=message,
+        )
 
     # --- state ---------------------------------------------------------------
 
