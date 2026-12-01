@@ -44,6 +44,7 @@ python scripts/demo_topology.py            # print a summary of the 10,000-node 
 python scripts/demo_astar.py               # A* route from (0, 0) to (99, 99)
 python scripts/demo_astar.py 10 5 80 90    # A* route from (10, 5) to (80, 90)
 python scripts/benchmark.py                # compare A* and Dijkstra
+python scripts/demo_failure.py             # simulate failures and route recovery
 python -m pytest                           # run the test suite
 ```
 
@@ -103,3 +104,35 @@ rows = comparison_table(run_benchmark(generate_network(), repeats=7))
 - Both algorithms always return the same minimum cost.
 - A\* explores a median of 43% as many nodes as Dijkstra, and is 1.3-3x faster on short, medium and most random routes.
 - On corner-to-corner routes the heuristic prunes almost nothing (9,997 vs 10,000 nodes), so A\*'s extra per-node work makes **Dijkstra about 10-25% faster**. A\* is not automatically faster.
+
+## Network failure recovery
+
+`src/routing_sim/failure.py` simulates router and connection failures **in memory only**; no real network devices are touched.
+
+`FailureSimulator` keeps the original network unchanged and removes failed routers (with all their links) and failed connections from a working copy. Because failed components are absent from the graph being searched, neither A\* nor Dijkstra can route through them. As an extra safeguard, every route is also checked against the failure list.
+
+```python
+from routing_sim.failure import FailureSimulator
+
+sim = FailureSimulator(generate_network())
+rec = sim.simulate_failure((0, 0), (99, 99), routers=[(49, 51)])          # A* by default
+rec = sim.simulate_failure((0, 0), (99, 99), connections=[((26, 23), (27, 23))],
+                           algorithm="Dijkstra")                          # failures accumulate
+print(rec.original.path, rec.recovered.path, rec.cost_change, rec.recalculation_time_ms)
+sim.restore_router((49, 51)); sim.restore_all()
+```
+
+- `simulate_failure()` finds the current best route, applies the failures, and recalculates **only if** a failed component was on that route. It returns both paths, both costs, the cost change, the recalculation time, and `rerouted_segment()` showing where the path changed.
+- Failures accumulate across calls. `restore_router`, `restore_connection` and `restore_all` bring components back with their original weights. A connection failed on its own stays down when its router is restored.
+- If the start or destination router has failed, or the failures disconnect them, the result says **"No available route"** and why.
+- A\*'s heuristic scale is computed once on the healthy network. Failures only remove links, so it stays admissible on any damaged network, and A\* and Dijkstra still agree on costs after failures.
+
+Example (`python scripts/demo_failure.py`, A\*, (0, 0) to (99, 99)):
+
+| Step | Failure | Original cost | Alternative cost | Change | Recalculation |
+|---|---|---|---|---|---|
+| 1 | Router (49, 51) on the route | 348 | 349 | +1 | ~36 ms |
+| 2 | Connection (26, 23)-(27, 23) on the new route | 349 | 351 | +2 | ~37 ms |
+| 3 | Router (0, 99), not on the route | 351 | 351 | 0 | not needed |
+| 4 | Both neighbours of (99, 99) | 351 | No available route | - | ~58 ms |
+| 5 | Restore all | - | 348 | back to original | - |
