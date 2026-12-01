@@ -111,15 +111,18 @@ def heuristic_scale(graph: nx.Graph, weight: str = "weight") -> float:
     node is not a ``(row, col)`` grid coordinate, or if any edge weight is not
     positive.
     """
+    # Check node types once per node rather than twice per edge.
+    if not all(_is_grid_node(n) for n in graph.nodes):
+        return 0.0
     scale = math.inf
-    for u, v, w in graph.edges(data=weight, default=1):
-        if not (_is_grid_node(u) and _is_grid_node(v)):
-            return 0.0
-        dist = manhattan(u, v)
+    for (r1, c1), (r2, c2), w in graph.edges(data=weight, default=1):
+        dist = abs(r1 - r2) + abs(c1 - c2)
         if dist == 0 or w <= 0:
             return 0.0
-        scale = min(scale, w / dist)
-    return 0.0 if scale is math.inf else scale
+        ratio = w / dist
+        if ratio < scale:
+            scale = ratio
+    return 0.0 if scale == math.inf else scale
 
 
 def make_heuristic(
