@@ -43,6 +43,7 @@ pip install -r requirements.txt
 python scripts/demo_topology.py            # print a summary of the 10,000-node network
 python scripts/demo_astar.py               # A* route from (0, 0) to (99, 99)
 python scripts/demo_astar.py 10 5 80 90    # A* route from (10, 5) to (80, 90)
+python scripts/benchmark.py                # compare A* and Dijkstra
 python -m pytest                           # run the test suite
 ```
 
@@ -87,3 +88,18 @@ f(n) = g(n) + h(n)
 All changes reach `dev` through Pull Requests that are reviewed before merging. Nobody pushes directly to `dev` or `main`.
 
 Feature branches: `feature/network-topology`, `feature/astar-routing`, `feature/dijkstra-comparison`, `feature/failure-recovery`, `feature/network-visualization`, `feature/testing-docs`.
+
+## A\* vs Dijkstra comparison
+
+`src/routing_sim/dijkstra.py` implements Dijkstra's algorithm with the same input validation, result type and definition of "nodes explored" as A\*. `src/routing_sim/comparison.py` runs both on identical requests and measures route cost, nodes explored, execution time (`time.perf_counter`, median of repeated runs after a warm-up) and whether a path was found. `comparison_table()` returns rows ready for the dashboard.
+
+```python
+from routing_sim.comparison import run_benchmark, comparison_table
+rows = comparison_table(run_benchmark(generate_network(), repeats=7))
+```
+
+**Findings** (full table and explanation in [docs/benchmark_results.md](docs/benchmark_results.md)):
+
+- Both algorithms always return the same minimum cost.
+- A\* explores a median of 43% as many nodes as Dijkstra, and is 1.3-3x faster on short, medium and most random routes.
+- On corner-to-corner routes the heuristic prunes almost nothing (9,997 vs 10,000 nodes), so A\*'s extra per-node work makes **Dijkstra about 10-25% faster**. A\* is not automatically faster.

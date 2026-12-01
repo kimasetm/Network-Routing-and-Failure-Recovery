@@ -111,20 +111,31 @@ def heuristic_scale(graph: nx.Graph, weight: str = "weight") -> float:
     node is not a ``(row, col)`` grid coordinate, or if any edge weight is not
     positive.
     """
+    # Check node types once per node rather than twice per edge.
+    if not all(_is_grid_node(n) for n in graph.nodes):
+        return 0.0
     scale = math.inf
-    for u, v, w in graph.edges(data=weight, default=1):
-        if not (_is_grid_node(u) and _is_grid_node(v)):
-            return 0.0
-        dist = manhattan(u, v)
+    for (r1, c1), (r2, c2), w in graph.edges(data=weight, default=1):
+        dist = abs(r1 - r2) + abs(c1 - c2)
         if dist == 0 or w <= 0:
             return 0.0
-        scale = min(scale, w / dist)
-    return 0.0 if scale is math.inf else scale
+        ratio = w / dist
+        if ratio < scale:
+            scale = ratio
+    return 0.0 if scale == math.inf else scale
 
 
-def make_heuristic(graph: nx.Graph, destination, weight: str = "weight") -> Heuristic:
-    """Build the admissible scaled-Manhattan heuristic for ``destination``."""
-    scale = heuristic_scale(graph, weight)
+def make_heuristic(
+    graph: nx.Graph, destination, weight: str = "weight", scale: float | None = None
+) -> Heuristic:
+    """Build the admissible scaled-Manhattan heuristic for ``destination``.
+
+    Args:
+        scale: Precomputed :func:`heuristic_scale` for ``graph``. Pass it when
+            routing many times on the same graph to avoid recomputing it.
+    """
+    if scale is None:
+        scale = heuristic_scale(graph, weight)
     if scale == 0.0:
         return lambda node: 0.0
     goal_row, goal_col = destination
@@ -156,13 +167,8 @@ def astar_search(
         A :class:`RouteResult`. Invalid nodes or an unreachable destination do
         not raise; they return ``found=False`` with an explanatory ``message``.
     """
-    # Lists such as [3, 4] (from UI widgets or JSON) are treated as (3, 4).
-    start, destination = (tuple(n) if isinstance(n, list) else n for n in (start, destination))
     try:
-        if _is_grid_node(start) and _is_grid_node(destination):
-            start, destination = validate_route_endpoints(graph, start, destination)
-        else:
-            _validate_generic(graph, start, destination)
+        start, destination = prepare_endpoints(graph, start, destination)
     except ValueError as exc:
         return RouteResult(start, destination, message=f"Invalid request: {exc}")
 
@@ -192,6 +198,21 @@ def astar_search(
         found=True,
         message="Route found",
     )
+
+
+def prepare_endpoints(graph: nx.Graph, start, destination) -> tuple:
+    """Normalize and validate a start/destination pair for any routing algorithm.
+
+    Lists such as ``[3, 4]`` (from UI widgets or JSON) are treated as ``(3, 4)``.
+
+    Raises:
+        ValueError: If a node is missing or both nodes are the same.
+    """
+    start, destination = (tuple(n) if isinstance(n, list) else n for n in (start, destination))
+    if _is_grid_node(start) and _is_grid_node(destination):
+        return validate_route_endpoints(graph, start, destination)
+    _validate_generic(graph, start, destination)
+    return start, destination
 
 
 def _validate_generic(graph: nx.Graph, start, destination) -> None:
