@@ -1,5 +1,6 @@
-networkx>=3.3
-streamlit>=1.40
-plotly>=5.24
-pandas>=2.2
-pytest>=8.3
+# Python 3.11 or newer. Lower bounds are the versions the project was tested with.
+networkx>=3.7       # network graph and reference shortest paths in tests
+streamlit>=1.68     # dashboard (uses segmented_control, width= on buttons, metric borders)
+plotly>=7.2         # network map, zoomed view and comparison charts
+pandas>=3.1         # table support used by Streamlit
+pytest>=9.2         # automated tests
