@@ -2,14 +2,12 @@
 
 Artificial Intelligence final project. It simulates a large computer network, routes traffic with **A\* Search**, compares it with **Dijkstra's algorithm**, and recovers from router or link failures by finding an alternative route automatically.
 
-> **Status:** project setup. The application has not been built yet.
-
-## Planned features
+## Features
 
 1. **Network failure recovery.** Simulate router (node) or connection (edge) failures and recalculate an alternative route with A\* Search.
 2. **A\* vs Dijkstra comparison.** Compare execution time, path cost, and number of explored nodes.
 3. **Network visualization.** An interactive Streamlit + Plotly dashboard showing the network, normal routes, failed devices, and recovered routes.
-4. **Scale.** The simulated network has at least 10,000 nodes, starting with a 100x100 grid.
+4. **Scale.** The simulated network has 10,000 nodes (a 100x100 grid).
 
 ## Tech stack
 
@@ -19,11 +17,13 @@ Python · NetworkX · Streamlit · Plotly · Pytest · GitHub
 
 ```
 .
-├── app/               # Streamlit dashboard
-├── docs/              # Project documentation
+├── .streamlit/        # Dashboard theme
+├── app/               # Streamlit dashboard (streamlit_app.py)
+├── docs/              # Project documentation and benchmark results
 ├── scripts/           # Command-line demos
-├── src/routing_sim/   # Core simulator package (topology, routing, recovery)
-├── tests/             # Pytest test suite
+├── src/routing_sim/   # Core package: topology, astar, dijkstra, comparison,
+│                      #   failure, visualization (no UI code)
+├── tests/             # Pytest test suite (including dashboard tests)
 ├── CLAUDE.md          # Project rules for Claude Code
 ├── requirements.txt
 └── README.md
@@ -36,6 +36,30 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+## Run the dashboard
+
+From the project root, with the virtual environment activated:
+
+```powershell
+streamlit run app/streamlit_app.py
+```
+
+Then open **http://localhost:8501** in a browser. Without activating the environment, use `.venv\Scripts\python.exe -m streamlit run app/streamlit_app.py`. Stop the server with `Ctrl+C`.
+
+The 10,000-router network is generated once when the server starts (under a second) and cached; clicking buttons never regenerates it. Each browser tab has its own failure simulator, so demos in different tabs don't interfere.
+
+| Tab | What it shows |
+|---|---|
+| **Network Overview** | Total and active nodes and connections, failed nodes and connections, network status (Healthy, Degraded or Partitioned), and a map of all 10,000 routers |
+| **AI Pathfinding** | Pick start, destination and A\* or Dijkstra in the sidebar, then **Find Best Route**: cost, hops, nodes explored, execution time, the full path, and the route on the map and in a zoomed view with link weights |
+| **Failure Recovery** | Disable a router or connection on the route (or any custom one, or many random routers) with **Simulate Failure**. Shows the original and recovered routes, cost change, recalculation time and a failure log. **Restore Network** brings everything back; individual components can be restored too |
+| **Algorithm Comparison** | **Run Comparison** benchmarks A\* and Dijkstra on 9 standard routes or the current one, optionally on the damaged network: comparison table, execution-time, nodes-explored and path-cost charts, and an explanation |
+| **Performance** | Whether the full network loaded, network generation time, last routing and recalculation times, and how the dashboard stays responsive |
+
+**Map legend:** amber circle = start, violet star = destination, blue = best route, dashed grey = original route, green = recovered route, red X / dotted red = failed routers / connections. The background has one cell per router; darker cells have higher average link latency. Drag on a map to zoom; double-click to reset.
+
+**Why it stays fast:** the full map is a single Plotly heatmap (one cell per router) plus at most 6 overlay traces (7 traces in total), instead of 10,000 markers and 19,800 lines. The map uses about 55 KB of data and has the same number of traces with 1 or 2,000 failures. The zoomed view draws real links only for the few hundred routers in its window.
 
 ## Usage
 
