@@ -163,10 +163,10 @@ def _failed_router_trace(routers, size=9) -> go.Scatter:
     )
 
 
-def _failed_link_trace(connections, width=4) -> go.Scatter:
+def _failed_link_trace(connections, width=4, label="Failed connections") -> go.Scatter:
     xs, ys = _segments_xy(connections)
     return go.Scatter(
-        x=xs, y=ys, mode="lines", name=f"Failed connections ({len(connections)})",
+        x=xs, y=ys, mode="lines", name=f"{label} ({len(connections)})",
         line=dict(color=COLORS["failed"], width=width, dash="dot"),
         hoverinfo="skip",
     )
@@ -190,11 +190,15 @@ def _endpoint_traces(start, destination, size=16) -> list[go.Scatter]:
 
 
 def _grid_layout(fig: go.Figure, title: str, height: int, x_range=None, y_range=None) -> None:
+    # Title pinned to the top of the figure; the legend sits in its own band
+    # underneath, so a legend that wraps onto several lines in a narrow column
+    # never overlaps the title.
     fig.update_layout(
-        title=dict(text=title, x=0, xanchor="left", font=dict(size=16)),
+        title=dict(text=title, x=0, xanchor="left", y=0.99, yanchor="top", yref="container",
+                   font=dict(size=16)),
         height=height,
-        margin=dict(l=10, r=10, t=60, b=10),
-        legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0,
+        margin=dict(l=10, r=10, t=115, b=10),
+        legend=dict(orientation="h", yanchor="bottom", y=1.01, xanchor="left", x=0,
                     font=dict(size=11)),
         plot_bgcolor="#ffffff",
         hovermode="closest",
@@ -245,8 +249,9 @@ def network_map(
     fig.add_trace(go.Heatmap(
         z=latency, x=list(range(cols)), y=list(range(rows)),
         colorscale=LATENCY_SCALE, zmin=1, zmax=5, xgap=0, ygap=0,
-        colorbar=dict(title=dict(text="Avg link<br>latency", side="top"),
-                      thickness=12, len=0.6, x=1.01),
+        # The square map leaves a wide gap before a colour bar, so the scale is
+        # explained in the dashboard text instead (darker = higher latency).
+        showscale=False,
         hovertemplate="Router (%{y}, %{x})<br>Avg link latency: %{z}<extra></extra>",
         name="Routers",
     ))
@@ -302,7 +307,7 @@ def network_detail(
     r0, r1, c0, c1 = bounds
     window = [(r, c) for r in range(r0, r1 + 1) for c in range(c0, c1 + 1)]
     if show_weights is None:
-        show_weights = len(window) <= 400
+        show_weights = len(window) <= 200  # labels get unreadable beyond ~14x14
 
     fig = go.Figure()
 
@@ -316,13 +321,17 @@ def network_detail(
                 labels_x.append((u[1] + v[1]) / 2)
                 labels_y.append((u[0] + v[0]) / 2)
                 labels.append(str(w))
-    for w in sorted(by_weight):
+    for i, w in enumerate(sorted(by_weight)):
         xs, ys = _segments_xy(by_weight[w])
         fig.add_trace(go.Scatter(
             x=xs, y=ys, mode="lines", name=f"Link weight {w}",
             line=dict(color=LINK_COLORS.get(w, "#64748b"), width=1 + w * 0.6),
             hoverinfo="skip", legendgroup="links",
+            # One legend entry for all link traces keeps the legend compact.
+            showlegend=i == 0,
         ))
+    if by_weight:
+        fig.data[0].name = "Links (darker/thicker = higher weight)"
 
     failed_routers = list(failed_routers)
     failed_set = set(failed_routers)
@@ -336,7 +345,9 @@ def network_detail(
                 if _in_bounds(nbr, bounds):
                     in_window_failed_links.append((node, nbr))
     if in_window_failed_links:
-        fig.add_trace(_failed_link_trace(in_window_failed_links, width=2.5))
+        # Includes links of failed routers, so call them "links down" rather than
+        # "failed connections" (which counts only individually failed links).
+        fig.add_trace(_failed_link_trace(in_window_failed_links, width=2.5, label="Links down"))
 
     if original_route:
         fig.add_trace(_route_trace(original_route, "Original route", COLORS["original"],

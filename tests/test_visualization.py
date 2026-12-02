@@ -150,7 +150,8 @@ def test_detail_draws_routers_and_links_in_window(network):
     fig = network_detail(network, network, bounds)
     routers = next(t for t in fig.data if t.name == "Routers")
     assert len(routers.x) == 100
-    link_traces = [t for t in fig.data if t.name.startswith("Link weight")]
+    link_traces = [t for t in fig.data if t.legendgroup == "links"]
+    assert sum(t.showlegend is not False for t in link_traces) == 1  # one legend entry
     assert 1 <= len(link_traces) <= 5
     segments = sum(t.x.count(None) for t in link_traces)
     assert segments == 2 * 10 * 9  # every link inside a 10x10 window
@@ -167,7 +168,7 @@ def test_detail_shows_failures_and_both_routes(network, recovered):
     n = names(fig)
     assert "Original route" in n and "Recovered route" in n
     assert any(name.startswith("Failed routers") for name in n)
-    assert any(name.startswith("Failed connections") for name in n)
+    assert any(name.startswith("Links down") for name in n)
     routers = next(t for t in fig.data if t.name == "Routers")
     assert sim.failed_routers[0] not in zip(routers.y, routers.x)
 
@@ -184,7 +185,7 @@ def test_detail_clips_route_to_window(network):
 
 
 def test_detail_hides_weights_for_large_windows(network):
-    fig = network_detail(network, network, (0, 29, 0, 29))
+    fig = network_detail(network, network, (0, 16, 0, 16))  # 289 routers
     assert not any(t.mode == "text" for t in fig.data)
 
 
