@@ -30,3 +30,9 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Rendered presentation videos (large binaries; kept locally)
+media/
+
+# Office lock files created while a document is open
+~$*

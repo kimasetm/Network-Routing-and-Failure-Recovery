@@ -222,6 +222,8 @@ All screenshots were captured from the running dashboard.
 - [Final report](docs/final_report.md)
 - [Presentation slides](docs/final_presentation.pptx)
 - [Demo script](docs/demo_script.md): what to say, step-by-step live demo, backup video
+- [Simple presentation](docs/simple_presentation.pptx): 6-slide short version in a dark network-dashboard style
+- [Short presentation script and example video guide](docs/presentation_video_script.md)
 - [Benchmark results](docs/benchmark_results.md)
 
 ## Development workflow
