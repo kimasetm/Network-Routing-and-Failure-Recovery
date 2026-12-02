@@ -144,7 +144,7 @@ The dashboard (`app/streamlit_app.py`) has five tabs:
 
 ## 8. Testing with at least 10,000 nodes
 
-I wrote **168 automated tests** with pytest. All of them pass, and GitHub Actions runs them on Python 3.11, 3.12 and 3.13 for every Pull Request.
+I wrote **168 automated tests** with pytest. All of them pass, and GitHub Actions runs them on Python 3.12, 3.13 and 3.14 for every Pull Request.
 
 | Test file | Tests | Examples of what is checked |
 |---|---|---|

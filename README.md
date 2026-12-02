@@ -48,13 +48,13 @@ Dijkstra always expands the frontier router with the lowest **g(n)**. It is A\* 
 
 | Technology | Used for |
 |---|---|
-| **Python 3.11+** | All code |
+| **Python 3.12+** | All code |
 | **NetworkX** | Network graph data structure, and an independent reference to check our shortest paths in tests |
 | **Streamlit** | Interactive web dashboard |
 | **Plotly** | Network map (heatmap), zoomed network view, comparison charts |
 | **pandas** | Table support used by Streamlit |
 | **Pytest** | 168 automated tests, including end-to-end dashboard tests with Streamlit `AppTest` |
-| **GitHub + GitHub Actions** | Feature branches, Pull Requests, automatic test runs on Python 3.11-3.13 |
+| **GitHub + GitHub Actions** | Feature branches, Pull Requests, automatic test runs on Python 3.12-3.14 |
 
 A\*, Dijkstra, failure recovery and the benchmark are implemented in this project; NetworkX is used for the graph structure and as an independent check in the tests.
 
@@ -82,7 +82,7 @@ A\*, Dijkstra, failure recovery and the benchmark are implemented in this projec
 
 ## Installation
 
-You need **Python 3.11 or newer** and **Git**.
+You need **Python 3.12 or newer** (NetworkX 3.7 requires it) and **Git**.
 
 ```powershell
 git clone https://github.com/kimasetm/Network-Routing-and-Failure-Recovery.git
@@ -183,7 +183,7 @@ python -m pytest -v         # list every test
 | `test_visualization.py` | 16 | Map shows all 10,000 routers in one heatmap, constant trace count with 2,000+ failures, zoomed view |
 | `test_dashboard.py` | 15 | The real Streamlit app on the full network: routing, failures, no route, restore, comparison |
 
-**GitHub Actions** (`.github/workflows/tests.yml`) runs the whole suite on Python 3.11, 3.12 and 3.13 for every Pull Request into `dev` or `main`.
+**GitHub Actions** (`.github/workflows/tests.yml`) runs the whole suite on Python 3.12, 3.13 and 3.14 for every Pull Request into `dev` or `main`.
 
 ## Screenshots
 
