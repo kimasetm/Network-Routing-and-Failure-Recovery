@@ -59,7 +59,7 @@ The 10,000-router network is generated once when the server starts (under a seco
 
 **Map legend:** amber circle = start, violet star = destination, blue = best route, dashed grey = original route, green = recovered route, red X / dotted red = failed routers / connections. The background has one cell per router; darker cells have higher average link latency. Drag on a map to zoom; double-click to reset.
 
-**Why it stays fast:** the full map is a single Plotly heatmap (one cell per router) plus at most 7 overlay traces, instead of 10,000 markers and 19,800 lines. The map uses about 55 KB of data and has the same number of traces with 1 or 2,000 failures. The zoomed view draws real links only for the few hundred routers in its window.
+**Why it stays fast:** the full map is a single Plotly heatmap (one cell per router) plus at most 6 overlay traces (7 traces in total), instead of 10,000 markers and 19,800 lines. The map uses about 55 KB of data and has the same number of traces with 1 or 2,000 failures. The zoomed view draws real links only for the few hundred routers in its window.
 
 ## Usage
 

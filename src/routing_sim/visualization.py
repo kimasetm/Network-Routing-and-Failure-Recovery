@@ -6,7 +6,7 @@ would freeze the browser. Instead:
 * **Network map** — the whole grid is a single ``Heatmap`` trace (one cell per
   router, coloured by average link latency). Routes, failures and endpoints are
   drawn on top as a *fixed* number of ``Scatter`` traces; each trace holds many
-  line segments separated by ``None``. The map therefore has at most 8 traces
+  line segments separated by ``None``. The map therefore has at most 7 traces
   no matter how many components have failed.
 * **Detail view** — a zoomed window (a few hundred routers) where real links
   are drawn, grouped into one trace per weight value, with weight labels.
