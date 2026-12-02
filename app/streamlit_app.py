@@ -247,15 +247,12 @@ def on_simulate_failure() -> None:
         "Recalculation ms": round(rec.recalculation_time_ms, 2),
         "Result": rec.message,
     })
+    # Remember where the failure happened so the zoomed view can centre on it.
+    ss.last_failure = list(rec.failed_routers) + [u for u, _ in rec.failed_connections]
     bump()
+    # The outcome is shown in the Failure Recovery panel; only flash the no-op case.
     if not (rec.failed_routers or rec.failed_connections):
         flash("info", f"{label} had already failed; nothing changed.")
-    elif rec.recovered.found and rec.route_affected:
-        flash("success", rec.message)
-    elif rec.recovered.found:
-        flash("info", rec.message)
-    else:
-        flash("error", rec.message)
 
 
 def _restore_route() -> None:
@@ -321,11 +318,16 @@ def on_run_comparison() -> None:
 
 
 def show_flash() -> None:
+    # Always create the same container, even with no message, so the tabs below
+    # keep their position in the page. If elements above st.tabs appear and
+    # disappear between reruns, Streamlit remounts the tabs and the selected tab
+    # jumps back to the first one.
+    box = st.container()
     msg = st.session_state.get("flash")
     if msg:
         level, text = msg
-        {"success": st.success, "error": st.error, "info": st.info,
-         "warning": st.warning}[level](text)
+        {"success": box.success, "error": box.error, "info": box.info,
+         "warning": box.warning}[level](text)
         st.session_state.flash = None
 
 
@@ -369,23 +371,24 @@ def zoom_bounds(prefix: str, default_center: str) -> tuple:
     ss = st.session_state
     start, dest = endpoints()
     path = current_path()
-    options = ["Start", "Destination", "Route midpoint"]
     rec = ss.recovery
     old_seg, new_seg = rec.rerouted_segment() if rec else ([], [])
-    failures = list(ss.sim.failed_routers) + [u for u, _ in ss.sim.failed_connections]
-    if old_seg:
-        options.insert(0, "Rerouted section")
-    elif failures:
-        options.insert(0, "Latest failure")
+    failure_spot = [n for n in ss.get("last_failure", []) if n in ss.sim.base]
+    if not ss.sim.has_failures():
+        failure_spot = []
+    options = (["Latest failure"] if failure_spot else []) + \
+              (["Rerouted section"] if old_seg else []) + \
+              ["Start", "Destination", "Route midpoint"]
     index = options.index(default_center) if default_center in options else 0
     c1, c2 = st.columns([2, 1])
     focus = c1.selectbox("Zoom on", options, index=index, key=f"{prefix}_focus_{ss.version}")
-    radius = c2.slider("Zoom radius (routers)", 4, 15, 8, key=f"{prefix}_radius")
+    radius = c2.slider("Zoom radius (routers)", 4, 15, 6, key=f"{prefix}_radius",
+                       help="Link weights are labelled when the window is small enough to read.")
     if focus == "Rerouted section":
         return bounds_for_nodes(old_seg + new_seg, ROWS, COLS, margin=2, max_span=2 * radius) \
             or bounds_around(start, radius, ROWS, COLS)
-    if focus == "Latest failure" and failures:
-        return bounds_around(failures[-1], radius, ROWS, COLS)
+    if focus == "Latest failure" and failure_spot:
+        return bounds_around(failure_spot[0], radius, ROWS, COLS)
     if focus == "Destination":
         return bounds_around(dest, radius, ROWS, COLS)
     if focus == "Route midpoint" and path:
@@ -450,7 +453,8 @@ with st.sidebar:
     st.divider()
     st.caption("Map legend")
     legend()
-    st.caption("Drag on a map to zoom, double-click to reset.")
+    st.caption("Map background: one cell per router; darker grey = higher average link "
+               "latency. Drag on a map to zoom, double-click to reset.")
 
 st.title("AI-Powered Network Routing & Failure Recovery")
 status = network_status()
@@ -475,15 +479,16 @@ with tab_overview:
     cols[0].metric("Total nodes", f"{base.number_of_nodes():,}", border=True)
     cols[1].metric("Total connections", f"{base.number_of_edges():,}", border=True)
     cols[2].metric("Active nodes", f"{sim.network.number_of_nodes():,}", border=True)
-    cols[3].metric("Failed nodes", n_failed_r, border=True,
-                   delta=f"-{n_failed_r}" if n_failed_r else None, delta_color="inverse")
+    cols[3].metric("Failed nodes", n_failed_r, border=True)
     cols[4].metric("Failed connections", n_failed_c, border=True)
     cols[5].metric("Network status", status["label"], border=True,
                    help="Healthy: no failures. Degraded: failures but every active router can "
                         "still reach every other. Partitioned: failures split the network.")
+    partition_box = st.container()  # fixed slot (see show_flash)
     if status["level"] == "error":
-        st.error(f"The network is split into {status['components']} parts; the largest "
-                 f"contains {status['largest']:,} routers. Some routes are impossible.")
+        partition_box.error(f"The network is split into {status['components']} parts; the "
+                            f"largest contains {status['largest']:,} routers. Some routes are "
+                            "impossible.")
     st.caption(f"Active connections: {sim.network.number_of_edges():,} of "
                f"{base.number_of_edges():,}. Each cell is one router; darker cells have "
                f"higher average link latency.")
@@ -616,7 +621,7 @@ with tab_fail:
     with left:
         draw_map("map_fail", "Failures and recovered route")
     with right:
-        bounds = zoom_bounds("fail", "Rerouted section")
+        bounds = zoom_bounds("fail", "Latest failure")
         draw_detail("detail_fail", bounds)
     if ss.events:
         st.subheader("Failure log")
