@@ -6,9 +6,9 @@ Rules for Claude Code in this project. Follow them in every session.
 
 **AI-Powered Network Routing and Failure Recovery Simulator**, an Artificial Intelligence final project.
 
-- GitHub repo: https://github.com/kimasetm/Network-Routing-and-Failure-Recovery (private, owned by the user's personal account `kimasetm`)
-- Professor `dgriff24` must have collaborator access.
-- Platform: Windows. Claude Code runs all Git operations; the user does not type Git commands.
+- GitHub repo: https://github.com/kimasetm/Network-Routing-and-Failure-Recovery (public, owned by the user's personal account `kimasetm`)
+- Do NOT invite collaborators (including the professor, `dgriff24`) unless the user explicitly asks.
+- Platform: Windows. Claude Code runs all Git and GitHub operations; the user does not type Git commands.
 
 ## Requirements
 
@@ -23,37 +23,54 @@ Python, NetworkX, Streamlit, Plotly, Pytest, GitHub.
 
 ## Layout
 
-- `src/routing_sim/`: core package (topology, routing, recovery, comparison)
+- `src/routing_sim/`: core package (topology, routing, recovery, comparison). No UI code.
 - `app/`: Streamlit dashboard
-- `tests/`: Pytest tests
+- `scripts/`: command-line demos
+- `tests/`: Pytest tests (run with `.venv\Scripts\python.exe -m pytest`)
 - `docs/`: documentation
 
-## Branching rules
+## Branches
 
-- `main`: stable, final project only. **Never merge into `main` unless the user explicitly asks.**
-- `dev`: main development and integration branch.
-- Feature branches, each created from the **latest `dev`**:
-  1. `feature/network-topology`
-  2. `feature/astar-routing`
-  3. `feature/dijkstra-comparison`
-  4. `feature/failure-recovery`
-  5. `feature/network-visualization`
-  6. `feature/testing-docs`
+- `main`: the final completed project.
+- `dev`: the integration branch.
+- Feature branches, in order (each created from the latest `dev`):
+  1. `feature/astar-routing`
+  2. `feature/dijkstra-comparison`
+  3. `feature/failure-recovery`
+  4. `feature/network-visualization`
+  5. `feature/testing-docs`
+- `feature/network-topology` is already merged into `dev` (done).
 
-## Workflow for each feature
+## GitHub workflow (permanent rules)
 
-1. Pull the latest `dev`, then create the feature branch from it.
-2. Develop with **multiple meaningful commits** as work progresses.
-3. Run the relevant tests (`python -m pytest`).
-4. Commit the completed changes.
-5. Push the feature branch to GitHub.
-6. Merge the feature into `dev` (use `--no-ff` to keep feature history visible).
-7. Push `dev` to GitHub.
-8. Do NOT merge into `main` until explicitly requested.
+1. Always create new feature branches from the **latest `dev`**.
+2. Develop and commit code **only on feature branches**.
+3. Make **multiple meaningful commits** while developing.
+4. Push feature branches to GitHub.
+5. Create **one Pull Request per completed feature**, targeting `dev` (`gh pr create --base dev`).
+6. **NEVER push code directly to `dev` or `main`.**
+7. **NEVER automatically merge Pull Requests.** The user personally reviews and merges each PR on GitHub.
+8. After creating a PR, give the user its URL and **STOP**.
+9. Wait until the user confirms they manually merged the PR before starting the next feature.
+10. After the user confirms the merge, update local `dev` (`git checkout dev`, `git pull --ff-only origin dev`) and create the next feature branch from it.
+11. Do **not** create separate PRs for setup, workflow configuration, or documentation-only setup changes. Include necessary configuration updates in the next actual feature PR.
+12. Run relevant tests before opening a PR.
+
+## Pull Request contents
+
+Every feature PR must contain:
+
+- A clear title
+- A short explanation of the feature
+- A summary of what was implemented
+- Test results
+
+No AI attribution anywhere: no "Generated with Claude Code" footer in PRs and no `Co-Authored-By` trailer in commits.
 
 ## Safety rules
 
 - Never force push.
-- No destructive resets (`git reset --hard`, etc.) and never delete existing work.
-- Never ask for passwords or tokens in chat; if authentication is needed, tell the user exactly what to run.
+- No destructive resets (`git reset --hard`, etc.), never rewrite pushed history, and never delete existing work.
+- Never create PRs for work that is already merged.
+- Never ask for passwords or tokens in chat; if authentication is needed, tell the user exactly what to run (e.g. `! gh auth login`).
 - Work in stages: finish the requested stage, report, and stop.
