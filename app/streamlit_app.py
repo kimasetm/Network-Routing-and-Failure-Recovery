@@ -426,18 +426,15 @@ def fmt_path(path: list, head: int = 6, tail: int = 4) -> str:
 
 # --- page ----------------------------------------------------------------------------------------
 
-with st.sidebar:
-    st.header("Route settings")
-    with st.expander("Network", expanded=False):
-        seed = st.number_input("Network seed", 0, 10_000, DEFAULT_SEED, step=1,
-                               help="Same seed → same network. Changing it builds a new network "
-                                    "(cached, so switching back is instant).")
-init_state(int(seed))
+# The network always uses the fixed seed, so every run builds the same network and
+# the results shown in the dashboard and the report are reproducible.
+init_state(DEFAULT_SEED)
 ss = st.session_state
 net = load_network(ss.seed)
 sim: FailureSimulator = ss.sim
 
 with st.sidebar:
+    st.header("Route settings")
     st.selectbox("Preset route", list(PRESETS), key="preset", on_change=on_preset)
     st.caption("Start router")
     c1, c2 = st.columns(2)

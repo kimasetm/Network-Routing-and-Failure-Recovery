@@ -59,6 +59,13 @@ def test_loads_full_network(app):
                     "Algorithm Comparison", "Performance"]
 
 
+def test_network_seed_is_fixed_and_hidden(app):
+    # The seed control was removed: the dashboard always uses seed 42.
+    assert not [n for n in app.number_input if n.label == "Network seed"]
+    assert app.session_state["seed"] == 42
+    assert "seed 42" in all_text(app)
+
+
 def test_find_route_astar(app):
     sim = app.session_state["sim"]
     click(app, "Find Best Route")
