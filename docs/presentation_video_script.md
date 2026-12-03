@@ -49,7 +49,7 @@ Switch to the browser (`streamlit run app/streamlit_app.py`, http://localhost:85
 | 6 | **Algorithm Comparison** tab, then **Run Comparison** | "Finally, Algorithm Comparison runs both algorithms on the same nine routes. The cost is the same every time, and A* explores fewer routers, except on the corner to corner routes." |
 
 ### Slide 6 – What I found
-> To sum up. My simulator works on a network of 10,000 routers. A* and Dijkstra always found the same cheapest route, and A* usually searched much less. Failures are found and routed around automatically, and 168 automated tests check that everything works. I learned that a heuristic can be safe but still weak, so it is important to measure instead of guessing. Thank you for listening. I am happy to answer any questions.
+> To sum up. My simulator works on a network of 10,000 routers. A* and Dijkstra always found the same cheapest route, and A* usually searched much less. Failures are found and routed around automatically, and 169 automated tests check that everything works. I learned that a heuristic can be safe but still weak, so it is important to measure instead of guessing. Thank you for listening. I am happy to answer any questions.
 
 ## Record your own version (with your voice)
 
