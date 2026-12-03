@@ -144,7 +144,7 @@ The dashboard (`app/streamlit_app.py`) has five tabs:
 
 ## 8. Testing with at least 10,000 nodes
 
-I wrote **168 automated tests** with pytest. All of them pass, and GitHub Actions runs them on Python 3.12, 3.13 and 3.14 for every Pull Request.
+I wrote **169 automated tests** with pytest. All of them pass, and GitHub Actions runs them on Python 3.12, 3.13 and 3.14 for every Pull Request.
 
 | Test file | Tests | Examples of what is checked |
 |---|---|---|
@@ -155,7 +155,7 @@ I wrote **168 automated tests** with pytest. All of them pass, and GitHub Action
 | `test_failure.py` | 38 | Router, connection, multiple (up to 1,000 routers + 1,000 links) and repeated failures; recovered paths avoid failures and are optimal; no available route; start/destination failures; restoration back to an identical network |
 | `test_experiments.py` | 4 | The large-scale failure experiment |
 | `test_visualization.py` | 16 | One heatmap shows all 10,000 routers; trace count stays constant with 2,000+ failures; zoomed view |
-| `test_dashboard.py` | 15 | Runs the real Streamlit app on the full network and clicks through routing, failures, no route, restore and comparison |
+| `test_dashboard.py` | 16 | Runs the real Streamlit app on the full network and clicks through routing, failures, no route, restore and comparison |
 
 Other checks I ran:
 
@@ -256,7 +256,7 @@ Running the same operations from a script took about 50 ms, 37 ms and 36 ms. The
 
 ## 13. Conclusion
 
-I built a working simulator that routes traffic across a **10,000-router network** with A\* Search and compares it with Dijkstra's algorithm. It recovers automatically from router and connection failures and shows everything in an interactive dashboard. 168 automated tests confirm the algorithms are correct on the full network, and that failed components are never used.
+I built a working simulator that routes traffic across a **10,000-router network** with A\* Search and compares it with Dijkstra's algorithm. It recovers automatically from router and connection failures and shows everything in an interactive dashboard. 169 automated tests confirm the algorithms are correct on the full network, and that failed components are never used.
 
 The comparison gave an honest and interesting result:
 - Both algorithms always find the same cheapest route.

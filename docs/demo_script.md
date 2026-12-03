@@ -33,7 +33,7 @@ This script goes with `docs/final_presentation.pptx`. The words in quotes are su
 
 ## Slide 1: Title (~30 s)
 
-> "Hi, my project is an AI-powered network routing and failure recovery simulator. It builds a network of 10,000 routers and finds the cheapest route between any two of them with A* Search. It compares A* with Dijkstra's algorithm, and automatically reroutes traffic when routers or links fail. Everything is shown in an interactive dashboard and checked by 168 automated tests."
+> "Hi, my project is an AI-powered network routing and failure recovery simulator. It builds a network of 10,000 routers and finds the cheapest route between any two of them with A* Search. It compares A* with Dijkstra's algorithm, and automatically reroutes traffic when routers or links fail. Everything is shown in an interactive dashboard and checked by 169 automated tests."
 
 ## Slide 2: Problem and objectives (~30 s)
 
@@ -80,7 +80,7 @@ Then switch back to the slides.
 
 ## Slide 7: Results and conclusion (~45 s)
 
-> "To sum up: all 168 tests pass, including tests on the full 10,000-router network. A* and Dijkstra always found the same cost; A* explored about 43 percent as many routers and was faster on 7 of 9 routes. Every test route recovered with up to 20 percent of routers failed.
+> "To sum up: all 169 tests pass, including tests on the full 10,000-router network. A* and Dijkstra always found the same cost; A* explored about 43 percent as many routers and was faster on 7 of 9 routes. Every test route recovered with up to 20 percent of routers failed.
 >
 > What I learned: a heuristic can be safe but still weak, so measure instead of assuming; and testing found real bugs I would have missed. Next, I would try real internet topologies, stronger heuristics, and incremental replanning like D* Lite. Thank you. I'm happy to take questions."
 
