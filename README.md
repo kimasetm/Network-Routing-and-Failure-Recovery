@@ -19,7 +19,7 @@ Artificial Intelligence final project. The simulator builds a computer network o
 - **Unavailable routes:** a clear "No available route" message when the start or destination has failed or the network is cut in two.
 - **Restoration:** restore single routers or connections, or the whole network.
 - **Interactive dashboard:** a full network map, a zoomed view with real link weights, comparison charts and performance figures.
-- **Automated tests:** 168 pytest tests, run automatically by GitHub Actions on every Pull Request.
+- **Automated tests:** 169 pytest tests, run automatically by GitHub Actions on every Pull Request.
 
 ## AI algorithms used
 
@@ -53,7 +53,7 @@ Dijkstra always expands the frontier router with the lowest **g(n)**. It is A\* 
 | **Streamlit** | Interactive web dashboard |
 | **Plotly** | Network map (heatmap), zoomed network view, comparison charts |
 | **pandas** | Table support used by Streamlit |
-| **Pytest** | 168 automated tests, including end-to-end dashboard tests with Streamlit `AppTest` |
+| **Pytest** | 169 automated tests, including end-to-end dashboard tests with Streamlit `AppTest` |
 | **GitHub + GitHub Actions** | Feature branches, Pull Requests, automatic test runs on Python 3.12-3.14 |
 
 A\*, Dijkstra, failure recovery and the benchmark are implemented in this project; NetworkX is used for the graph structure and as an independent check in the tests.
@@ -72,7 +72,7 @@ A\*, Dijkstra, failure recovery and the benchmark are implemented in this projec
 │   ├── experiments.py         #   large-scale random failure experiment
 │   └── visualization.py       #   Plotly figures
 ├── scripts/                   # Command-line demos and benchmarks
-├── tests/                     # Pytest tests (168)
+├── tests/                     # Pytest tests (169)
 ├── docs/                      # Final report, slides, demo script, results, screenshots
 ├── .github/workflows/tests.yml  # GitHub Actions: pytest on Pull Requests
 ├── .streamlit/config.toml     # Dashboard theme
@@ -168,7 +168,7 @@ In every trial, recovered paths avoided all failed components, and A\* and Dijks
 ## How to test the application
 
 ```powershell
-python -m pytest            # all 168 tests (about 30-80 seconds)
+python -m pytest            # all 169 tests (about 30-80 seconds)
 python -m pytest -v         # list every test
 ```
 
@@ -181,7 +181,7 @@ python -m pytest -v         # list every test
 | `test_failure.py` | 38 | Router, connection, multiple and random failures, recovery, no route, start/destination failures, restoration |
 | `test_experiments.py` | 4 | Large-scale failure experiment |
 | `test_visualization.py` | 16 | Map shows all 10,000 routers in one heatmap, constant trace count with 2,000+ failures, zoomed view |
-| `test_dashboard.py` | 15 | The real Streamlit app on the full network: routing, failures, no route, restore, comparison |
+| `test_dashboard.py` | 16 | The real Streamlit app on the full network: routing, failures, no route, restore, comparison |
 
 **GitHub Actions** (`.github/workflows/tests.yml`) runs the whole suite on Python 3.12, 3.13 and 3.14 for every Pull Request into `dev` or `main`.
 
