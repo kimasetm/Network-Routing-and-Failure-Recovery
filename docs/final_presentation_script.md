@@ -2,7 +2,7 @@
 
 This goes with **`docs/final_presentation.pptx`**: 7 slides in simple words, with a walkthrough of the website after slide 6. The whole talk takes about **6½ minutes**. Each slide's speaker notes contain the same words as below.
 
-**Example video:** `media/final_presentation_video.mp4` (6 min 37 s), with subtitles in `media/final_presentation_video.srt`. It contains the narrated slides with a real screen recording of the website. The voice is the Windows text-to-speech voice. The video is kept on this computer only (`media/` is in `.gitignore`).
+**Example video:** `media/final_presentation_video.mp4` (6 min 39 s), with subtitles in `media/final_presentation_video.srt`. It contains the narrated slides with a real screen recording of the website. The voice is the Windows text-to-speech voice. The video is kept on this computer only (`media/` is in `.gitignore`).
 
 ## Order and timing
 
@@ -13,9 +13,9 @@ This goes with **`docs/final_presentation.pptx`**: 7 slides in simple words, wit
 | 3 | Slide 3: Network topology | 0:49 |
 | 4 | Slide 4: A* vs Dijkstra | 1:12 |
 | 5 | Slide 5: Network failure recovery | 1:50 |
-| 6 | Slide 6: Dashboard and live demo (intro) | 2:17 |
-| 7 | Website walkthrough | 2:21 |
-| 8 | Slide 7: Results, lessons learned and conclusion | 6:05 |
+| 6 | Slide 6: Dashboard and live demo (intro) | 2:19 |
+| 7 | Website walkthrough | 2:23 |
+| 8 | Slide 7: Results, lessons learned and conclusion | 6:07 |
 
 ## What to say
 
@@ -32,7 +32,7 @@ This goes with **`docs/final_presentation.pptx`**: 7 slides in simple words, wit
 > A* chooses the next router using f equals g plus h. g is the cost so far, and h is a guess of the cost that is left. The guess is never too high, so A* always finds the cheapest route. Dijkstra is the same search with no guess. On nine test routes, both always found the same cost, but A* searched only 43 percent as many routers, and it was faster on 7 of the 9 routes. On corner to corner routes the guess barely helps, so Dijkstra was faster there.
 
 ### Slide 5: Network failure recovery
-> When a router or link breaks, the program checks if the route used it. If it did, it finds a new route around it. Here, router 49, 51 broke, and the cost only went from 348 to 349. In tests with random failures, every route recovered with up to 20 percent of the routers broken.
+> When a router or link breaks, the program checks if the route used it. If it did, it finds a new route around it, and broken parts are never used. Here, router 49, 51 broke, and the cost only went from 348 to 349. If a router is completely cut off, the program says: no available route.
 
 ### Slide 6: Dashboard and live demo (intro)
 > Now let me show you the website.
