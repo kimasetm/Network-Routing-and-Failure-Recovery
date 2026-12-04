@@ -1,66 +1,57 @@
 # Lessons presentation: script and full video
 
-This goes with **`docs/lessons_presentation.pptx`**: 9 slides about the project, a full website walkthrough, the problems I met while building it, and what I learned. Each slide's speaker notes contain the same words as below.
+This goes with **`docs/lessons_presentation.pptx`**: 7 slides about the project, a short website walkthrough, a summary of the main problems I met while building it, and what I learned. Each slide's speaker notes contain the same words as below.
 
-**Example video:** `media/lessons_presentation_video.mp4` (14 min 7 s), with subtitles in `media/lessons_presentation_video.srt`. It contains the narrated slides with a real screen recording of the website in the middle. The voice is the Windows text-to-speech voice. The video is kept on this computer only (`media/` is in `.gitignore`).
+**Example video:** `media/lessons_presentation_video.mp4` (5 min 19 s), with subtitles in `media/lessons_presentation_video.srt`. It contains the narrated slides with a real screen recording of the website in the middle. The voice is the Windows text-to-speech voice. The video is kept on this computer only (`media/` is in `.gitignore`).
 
 ## Order and timing
 
 | Part | Content | Starts at |
 |---|---|---|
 | 1 | Slide 1: Title | 0:00 |
-| 2 | Slide 2: The project in one slide | 0:21 |
-| 3 | Slide 3: How I built it | 1:04 |
-| 4 | Slide 4: Website walkthrough (intro) | 1:35 |
-| 5 | Website walkthrough (dashboard) | 1:41 |
-| 6 | Slide 5: Problems with the algorithms | 10:16 |
-| 7 | Slide 6: Problems with the dashboard | 11:04 |
-| 8 | Slide 7: Problems with testing and tools | 11:55 |
-| 9 | Slide 8: What I learned | 12:53 |
-| 10 | Slide 9: Summary and next steps | 13:38 |
-
-If you present live, the walkthrough part can be shorter: show the presets, one failure of each type, and Restore Network.
+| 2 | Slide 2: The project in one slide | 0:16 |
+| 3 | Slide 3: How I built it | 0:51 |
+| 4 | Slide 4: Website walkthrough (intro) | 1:24 |
+| 5 | Website walkthrough (dashboard) | 1:39 |
+| 6 | Slide 5: Problems I met, and what I did | 3:29 |
+| 7 | Slide 6: What I learned | 4:23 |
+| 8 | Slide 7: Summary and next steps | 4:52 |
 
 ## What to say
 
 ### Slide 1: Title
-> Hi everyone. My project is an AI-powered network routing and failure recovery simulator. In this talk, I will quickly show what the project does, walk you through the website, and then talk about the problems I ran into while building it, and what I learned from them.
+> Hi everyone. My project is an AI-powered network routing and failure recovery simulator. I will show what it does, walk you through the website, and then share the problems I ran into and what I learned.
 
 ### Slide 2: The project in one slide
-> Here is the project in one slide. The program builds a network of 10,000 routers and 19,800 links, and each link has a cost from 1 to 5. A* Search finds the cheapest route between two routers. I compared A* with Dijkstra's algorithm on nine routes. They always found the same cost, and A* explored only 43 percent as many routers. When a router or a link fails, the program finds a new route automatically. For example, the corner to corner route went from a cost of 348 to 349.
+> The program builds a network of 10,000 routers and 19,800 links, and each link has a cost from 1 to 5. A* Search finds the cheapest route. I compared it with Dijkstra on nine routes. Both always found the same cost, but A* explored only 43 percent as many routers. When something fails, a new route is found automatically. Corner to corner went from a cost of 348 to 349.
 
 ### Slide 3: How I built it
-> I built the project in small steps. Each feature had its own branch and its own pull request: A* Search, the Dijkstra comparison, failure recovery, the dashboard, and then testing and documentation. Every pull request was tested automatically by GitHub Actions before it was merged into the dev branch. Finished work was then released to the main branch. In total, 10 pull requests were merged.
+> I built it in small steps, with one branch and one pull request per feature: A* Search, the Dijkstra comparison, failure recovery, the dashboard, and testing. GitHub Actions tested every pull request before it was merged. Every change followed the same path: a feature branch, a pull request, the GitHub tests, the dev branch, and finally the main branch. In total, 10 pull requests were merged.
 
 ### Slide 4: Website walkthrough (intro)
-> Now let me show you the website, and explain every part of it.
+> Now let me show you the website. I will show the network overview, the route settings and presets, and the three types of failure, and how the program recovers from each one.
 
 ### Website walkthrough
-Switch to the dashboard (`streamlit run app/streamlit_app.py`, http://localhost:8501) and go through:
+Switch to the dashboard (`streamlit run app/streamlit_app.py`, http://localhost:8501) and go through these steps:
 
-1. **Network Overview:** network size, the six numbers, the map.
-2. **Route settings:** the Preset route list, start and destination (row and column, 0 to 99), the algorithm (A\* or Dijkstra), Find Best Route.
-3. **Presets** (A\*): Corner to corner, (0,0) to (99,99): cost 348, 200 hops, 9,997 routers explored. Centre to corner: 173, 100 hops, 4,324 explored. Straight across, (50,0) to (50,99): 245, 119 hops, 6,405 explored. Short hop, (50,50) to (53,54): 19, 7 hops, 47 explored.
-4. **Dijkstra on Straight across:** same cost 245, but 9,571 routers explored and a different 117-hop path. Both are correct.
-5. **Custom:** typing a row or column switches the preset to Custom.
-6. **Failure Recovery, Router** (on current route): cost 348 to 349.
-7. **Connection** (on current route): cost 348 to 349, 200 to 198 hops.
-8. **Custom router** (50, 50), not on the route: no recalculation needed. For a custom connection, choose the link direction (Right or Down).
-9. **Random routers** (200, seed 1): cost 348 to 351, status Degraded. Show the failure log, then Restore Network.
+1. Network Overview.
+   > Here is the dashboard. It is a 100 by 100 grid with 10,000 routers. The overview shows the network numbers and its status, and the map shows every router as one small square.
+2. Route settings and presets: choose **Centre to corner**, click Find Best Route on the AI Pathfinding tab, then **Corner to corner**.
+   > On the left, the Route settings choose the start, the destination, and the algorithm. A preset fills them in for you. Centre to corner costs 173, and A* explored only 4,324 routers, less than half the network. Corner to corner, the longest route, costs 348, with 200 hops. The blue line is the route.
+3. Failure Recovery tab: **Router** failure on the current route, click Simulate Failure, scroll to the maps.
+   > Now the Failure Recovery tab. There are three failure types: Router, Connection, and Random routers. I fail the router in the middle of the route, and click Simulate Failure. The cost goes from 348 to 349. The red X is the failed router, and the green line is the new route.
+4. Restore Network, choose **Connection**, click Simulate Failure.
+   > After a restore, a Connection failure cuts just one link. Again a new route is found, with a cost of 349, and 198 hops.
+5. Restore Network, choose **Random routers** (200 routers, seed 1), click Simulate Failure.
+   > Random routers fails many routers at once. Even with 200 routers down, a route is still found, with a cost of 351, and the status says Degraded.
+6. Restore Network, go back to Network Overview.
+   > Restore Network brings everything back, and the status is Healthy again. Now back to the slides, and the problems I ran into.
 
-> Closing line: That is the whole dashboard. The Route settings choose the start, the destination, and the algorithm. The three failure types test one router, one link, or many routers at once. And Restore Network always brings everything back. Now let me go back to the slides, and talk about the problems I ran into while building it.
+### Slide 5: Problems I met, and what I did
+> Here are the main problems I ran into, and what I did about them. First, A* and Dijkstra sometimes found different paths with the same cost, which broke a test, so the tests now accept any cheapest path. Second, A* was not always faster, and the timings were noisy, so I used a warm-up run and the median time, and reported the results honestly. Third, drawing 10,000 routers was far too slow, so the map is drawn as one picture. Fourth, the GitHub tests failed on Python 3.11, so they now run on Python 3.12 to 3.14. And fifth, my laptop ran out of disk space and memory, so I freed up space and closed other programs.
 
-### Slide 5: Problems with the algorithms
-> First, the algorithm problems. One test failed because there was more than one cheapest route. A* and Dijkstra found different paths with exactly the same cost, so I changed the test to accept any path with the minimum cost. Second, A* was not always faster. On the corner to corner routes, Dijkstra was faster, because the guess did not help much there. I reported this honestly instead of hiding it. Third, the timings jumped around from run to run, and the first run was always slower. So I added a warm-up run, I alternated which algorithm ran first, and I used the median time.
+### Slide 6: What I learned
+> So what did I learn? A safe guess can still be weak, so measure instead of assuming. A problem can have more than one correct answer. Automated tests find real bugs, and my 169 tests caught many. A large network needs a different design. Small pull requests kept the main branch safe. And a fixed seed makes every result repeatable.
 
-### Slide 6: Problems with the dashboard
-> Next, the dashboard problems. Drawing 10,000 routers as separate dots and lines would make the page far too slow. So the full map is one picture, where each router is one small square, and the details are drawn only in a zoomed view. Another bug was that clicking a button jumped back to the first tab. I fixed it by keeping the layout above the tabs the same on every refresh. Some default settings were also wrong. The failure picker started on Custom, and the zoomed view did not show the failure. Now they start on the current route, and on the latest failure. Finally, the network seed setting was confusing, so I removed it, and the network always uses seed 42.
-
-### Slide 7: Problems with testing and tools
-> Third, testing and tool problems. The dashboard said 201 hops, but it was counting routers, not hops, so the real number was 200. The automatic tests on GitHub failed on Python 3.11, because NetworkX version 3.7 needs Python 3.12 or newer. Now the tests run on Python 3.12, 3.13 and 3.14. Under very heavy damage, with 40 percent of the routers down, the network splits into pieces, and only 4 of 20 routes could be recovered. In that case the program clearly says: no available route, instead of crashing. And my laptop ran out of disk space and memory, which stopped the dashboard, so I had to free up space and close other programs.
-
-### Slide 8: What I learned
-> So what did I learn? First, a heuristic must never guess too high, but a safe guess can still be weak, so measure instead of assuming. Second, a problem can have more than one correct answer, and tests must allow for that. Third, automated tests find real bugs. My 169 tests caught problems I would have missed. Fourth, a large network needs a different design, both for drawing and for speed. Fifth, small pull requests with automatic tests kept the main branch safe. And sixth, a fixed seed makes every result repeatable.
-
-### Slide 9: Summary and next steps
-> To finish. The simulator works on 10,000 routers, recovers from failures automatically, and is checked by 169 automated tests. In the future, I would like to try real internet network maps, stronger heuristics, and faster replanning methods such as D star Lite. Thank you for listening. I am happy to answer any questions.
+### Slide 7: Summary and next steps
+> To finish. The simulator works on 10,000 routers, recovers from failures automatically, and passes 169 automated tests. Next, I would like to try real network maps and faster replanning, such as D star Lite. The simulator meets every goal of the project. Thank you for listening.
