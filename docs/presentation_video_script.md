@@ -1,6 +1,6 @@
 # Short presentation: script and example video
 
-This goes with **`docs/simple_presentation.pptx`**: 6 simple slides in a dark network-dashboard style, with a live demo in the middle. The whole talk takes about **5½ minutes**. Each slide's speaker notes contain the same words as below.
+This went with the 6-slide simple presentation, which has now been removed from the project (use `docs/final_presentation.pptx` instead). It had 6 simple slides in a dark network-dashboard style, with a live demo in the middle. The whole talk takes about **5½ minutes**. Each slide's speaker notes contain the same words as below.
 
 **Example video:** `media/example_presentation_video.mp4` (5 min 17 s), with subtitles in `media/example_presentation_video.srt`.
 - **What's in it:** the simple slides, a real screen recording of the dashboard demo, and narration made with the Windows text-to-speech voice. Use it to rehearse the timing, or as a backup if the live demo fails.
@@ -54,7 +54,7 @@ Switch to the browser (`streamlit run app/streamlit_app.py`, http://localhost:85
 ## Record your own version (with your voice)
 
 **Option A: PowerPoint records it for you.** This is the easiest way.
-1. Open `docs/simple_presentation.pptx` and go to **Slide Show → Record**. Older versions call it "Record Slide Show".
+1. Open your slides and go to **Slide Show → Record**. Older versions call it "Record Slide Show".
 2. Click **Record**, read each slide's notes (shown on screen), and press → to move on. On slide 5, either describe the screenshot or stop recording, record the live demo separately (step 3 of Option B), and add it later.
 3. When you're done, go to **File → Export → Create a Video**, choose **Full HD (1080p)** and "Use Recorded Timings and Narrations", then **Create Video**.
 
