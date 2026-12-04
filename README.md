@@ -221,9 +221,12 @@ All screenshots were captured from the running dashboard.
 
 - [Final report](docs/final_report.md)
 - [Presentation slides](docs/final_presentation.pptx)
+- [Final presentation script and video guide](docs/final_presentation_script.md)
 - [Demo script](docs/demo_script.md): what to say, step-by-step live demo, backup video
 - [Simple presentation](docs/simple_presentation.pptx): 6-slide short version in a dark network-dashboard style
 - [Short presentation script and example video guide](docs/presentation_video_script.md)
+- [Lessons presentation](docs/lessons_presentation.pptx): 7 slides on the project, a website walkthrough, a summary of the problems I met and what I learned
+- [Lessons presentation script and full video guide](docs/lessons_presentation_script.md)
 - [Benchmark results](docs/benchmark_results.md)
 
 ## Development workflow
