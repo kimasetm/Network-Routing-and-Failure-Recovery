@@ -219,7 +219,7 @@ All screenshots were captured from the running dashboard.
 
 ## Documentation
 
-- [Final report](docs/final_report.md) ([Word version](docs/final_report.docx))
+- [Final report](docs/final_report.md) ([short Word version](docs/final_report.docx))
 - [Presentation slides](docs/final_presentation.pptx)
 - [Final presentation script and video guide](docs/final_presentation_script.md)
 - [Demo script](docs/demo_script.md): what to say, step-by-step live demo, backup video
