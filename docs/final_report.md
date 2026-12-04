@@ -40,6 +40,28 @@ Network routing was a good fit for three reasons:
 | **Pytest** | Simple, powerful testing. Streamlit's `AppTest` works with pytest, so I could also test the dashboard automatically. |
 | **GitHub and GitHub Actions** | Version control with feature branches and Pull Requests, plus automatic test runs on every Pull Request. |
 
+### Why these choices over the alternatives
+
+**The algorithm.** I compared A\* with the other search methods from the course before choosing it:
+
+| Option | Why I did not choose it as the main algorithm |
+|---|---|
+| **Breadth-first search** | Finds the route with the fewest hops, but ignores link costs, so it can pick a slow route. |
+| **Greedy best-first search** | Fast, but it only follows the heuristic, so it does not guarantee the cheapest route. |
+| **Dijkstra** | Always finds the cheapest route, but it searches evenly in every direction with no guidance. I kept it as the **baseline** that A\* is measured against. |
+| **A\*** (chosen) | Finds the cheapest route, like Dijkstra, as long as the heuristic never overestimates, and it uses the heuristic to explore fewer routers. That trade-off is exactly what the project measures. |
+
+**The tools.**
+
+| Chosen | Alternatives considered | Why I chose it |
+|---|---|---|
+| **Python** | Java, C++ | Much less code for the same algorithm, and the libraries I needed (graphs, dashboards, testing) are all available. C++ would be faster, but at 10,000 routers a route takes milliseconds in Python, so speed was not the bottleneck. |
+| **NetworkX** | igraph, my own adjacency lists | NetworkX is pure Python, easy to install on Windows, and well documented. igraph is faster but harder to install and less readable. Using a standard library also gave me a trusted shortest-path function to check my own algorithms against. |
+| **Streamlit** | Flask with HTML/JavaScript, Dash, a desktop GUI (Tkinter) | Streamlit builds a web dashboard from plain Python, so the time went into the AI part, not into web code. Flask would need a separate front end. Dash is close, but needs more layout code. Tkinter cannot easily show interactive charts. |
+| **Plotly** | Matplotlib, PyVis | Matplotlib charts are static images with no zoom or hover. PyVis draws networks nicely but becomes unusable at 10,000 nodes. A Plotly heatmap draws all 10,000 routers as one object. |
+| **Pytest** | unittest | Shorter tests and clearer failure messages, and Streamlit's `AppTest` works with it. |
+| **A 100 x 100 grid** | Random graphs, real internet maps | A grid gives exactly 10,000 routers, a clear picture, and a heuristic (grid distance) that can be proved admissible. Real maps are listed as a future improvement. |
+
 ## 4. A\* Search
 
 ### How it works
@@ -234,6 +256,15 @@ Running the same operations from a script took about 50 ms, 37 ms and 36 ms. The
    - The automated dashboard tests showed that after finding a route, the failure picker still defaulted to "Custom" instead of "On current route", so a demo would fail the wrong router. I fixed it by only showing that choice once a route exists.
    - Browser screenshots showed that after clicking **Simulate Failure** the page jumped back to the first tab. The cause was a message box above the tabs that appeared and disappeared between reruns, which made Streamlit rebuild the tabs. I gave messages a fixed container.
    - Legends overlapped chart titles in narrow columns, and the zoomed view sometimes missed the failed router. I fixed both.
+
+### Problems I did not fully solve
+
+- **A\* is still slower than Dijkstra on corner-to-corner routes.** I found out why (the heuristic is admissible but too weak on long routes) and documented it, but I did not build a stronger heuristic. Landmark heuristics (ALT) would be the next step (Section 12).
+- **Timing is still noisy.** Warm-up runs, repeats and medians made the results stable enough to compare, but times still change slightly between runs and between computers. Path costs and explored-router counts are exact. Times are only approximate.
+- **Recovery searches again from scratch.** After a failure, the program runs a full new A\* search. This is fast enough at 10,000 routers, but it does not reuse the old search the way D\* Lite would.
+- **Only a grid network.** All results come from a 100 x 100 grid. I did not test on irregular or real internet topologies, so the A\* vs Dijkstra numbers may differ there.
+- **Heavy failures cannot be recovered.** When about 40% of routers fail, the grid splits into pieces, and many routes become impossible. The program reports "no available route" correctly, but no routing algorithm can fix a disconnected network.
+- **The dashboard only runs locally.** I did not deploy it online, so someone has to install Python and run it to try it.
 
 ## 11. What I learned
 
